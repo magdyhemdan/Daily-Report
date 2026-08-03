@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التقرير اليومي — Daily Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-body:#dee1e4; --bg-card:#e8ebee; --text-main:#3f4346; --text-dim:#6c7073;
+  --bronze:#a87758; --bronze-light:#c49a73; --bronze-dark:#8a6040;
+  --grey-mid:#9aa0a6; --grey-dark:#585c5e; --border-color:#d2d6d9;
+  --danger:#c62828; --ok:#3f6b3e;
+  --plan:#a87758; --actual:#2f7d92;   /* المخطط برونزي · المحقق أزرق مخضر */
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Tajawal',sans-serif}
+body{background:var(--bg-body);color:var(--text-main);display:flex;flex-direction:column;min-height:100vh}
+
+header{background:linear-gradient(135deg,#585c5e,#4d5356);padding:11px 20px;border-bottom:2px solid var(--bronze);
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.hl{display:flex;align-items:center;gap:15px}
+.hl img{height:50px;background:#fff;padding:6px;border-radius:7px}
+.hl h1{font-size:20px;color:#fff;font-weight:800}
+.hl h2{font-size:13.5px;color:var(--bronze-light);font-weight:500}
+.pbtn{background:#f0f1f2;border:1px solid var(--border-color);color:var(--grey-dark);padding:8px 15px;border-radius:20px;
+  font-size:14px;font-weight:700;cursor:pointer;font-family:'Tajawal',sans-serif}
+.pbtn:hover{background:#fff}
+
+.datebar{background:#e4e7ea;border-bottom:1px solid var(--border-color);padding:11px 20px;display:flex;gap:11px;align-items:center;flex-wrap:wrap}
+.datebar .lbl{font-size:14px;color:var(--text-dim);font-weight:800}
+.navb{width:36px;height:36px;border-radius:50%;border:1px solid var(--border-color);background:#f4f5f6;color:var(--bronze);
+  font-size:19px;font-weight:900;cursor:pointer;line-height:1;font-family:'Tajawal',sans-serif}
+.navb:hover:not(:disabled){background:#fff;border-color:var(--bronze)}
+.navb:disabled{opacity:.35;cursor:not-allowed}
+#dpick{padding:7px 12px;border-radius:8px;border:1px solid var(--bronze-light);background:#fff;color:var(--bronze-dark);
+  font-family:'Tajawal',sans-serif;font-size:15px;font-weight:800}
+.dchip{background:#fff;border:1px solid var(--border-color);border-radius:18px;padding:6px 15px;font-size:14px;font-weight:800;color:var(--grey-dark)}
+.legend{display:flex;gap:15px;align-items:center;font-size:13px;font-weight:800;color:var(--text-dim);flex-wrap:wrap}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:6px;vertical-align:middle}
+.dot.p{background:var(--plan)} .dot.a{background:var(--actual)}
+
+.wrap{flex:1;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+
+/* ===== شبكة الصفوف — مسافات أوسع ===== */
+.rowg{display:grid;grid-template-columns:168px 1fr 88px 92px 92px 92px 112px 160px;gap:11px;align-items:center}
+.hdr{padding:0 16px;font-size:13px;font-weight:800;color:var(--text-dim);text-align:center}
+.hdr>div:first-child{text-align:right}
+
+.prow{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:14px 16px;
+  box-shadow:0 2px 8px rgba(40,44,46,.09);margin-bottom:12px;border-right-width:6px}
+/* هايليت للمشروع كله حسب مساره مقابل المخطط */
+.prow.ok  {background:linear-gradient(90deg,#d4e8d0,#e8f4e5);border-color:#9cc497;border-right-color:var(--ok);box-shadow:0 2px 8px rgba(63,107,62,.16)}
+.prow.late{background:linear-gradient(90deg,#f6d8d8,#fceded);border-color:#dda6a6;border-right-color:var(--danger);box-shadow:0 2px 8px rgba(198,40,40,.14)}
+.pname{font-size:18px;font-weight:900;color:var(--text-main);line-height:1.3}
+.pname span{display:block;font-size:12.5px;font-weight:600;color:var(--text-dim)}
+
+/* شريط التقدم + شرائط التارجت */
+.barwrap{position:relative}
+.bar{position:relative;height:34px;background:#d6d9dc;border-radius:7px;border:1px solid #c8ccd0}
+.bar .fill{position:absolute;top:0;right:0;bottom:0;background:linear-gradient(90deg,#3f92a8,#2f7d92);border-radius:6px 0 0 6px}
+.bar .pm{position:absolute;top:-5px;bottom:-5px;width:4px;background:var(--plan);border-radius:2px;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+/* نسبة المستخلص — جوه الشريط لو واسع، وبرّه جنبه لو ضيق (بتتكتب دايماً) */
+.bar .pl{position:absolute;top:50%;transform:translateY(-50%);font-size:15px;font-weight:900;white-space:nowrap}
+.bar .pl.in{right:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.bar .pl.out{color:var(--actual);background:rgba(255,255,255,.92);padding:1px 7px;border-radius:8px;
+  border:1px solid #7fb2c2;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.bar .tk{position:absolute;top:-5px;bottom:-5px;width:4px;border-radius:2px;box-shadow:0 0 0 1.5px rgba(255,255,255,.92)}
+.bar .tk.hit{box-shadow:0 0 0 1.5px #fff,0 0 0 4px rgba(63,107,62,.4)}
+/* شارة التارجت — تتوزع على مستويات فوق بعض عشان متتداخلش */
+.tcap{position:absolute;font-size:12px;font-weight:900;color:#fff;padding:3px 8px;border-radius:9px;
+  white-space:nowrap;transform:translateX(50%);line-height:1.25;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.tcap i{font-style:normal;opacity:.82;font-size:10.5px;margin-left:3px}
+.tstem{position:absolute;width:2px;background:currentColor;opacity:.42}
+
+.stat{text-align:center;font-variant-numeric:tabular-nums}
+.stat .v{font-size:24px;font-weight:900;line-height:1.1;display:block}
+.stat .k{font-size:12px;color:var(--text-dim);font-weight:700;display:block;margin-top:3px}
+.va{color:var(--actual)}
+/* الفعلي مقابل المخطط: أخضر لو ≥ · أحمر لو أقل */
+/* كل المربعات بنفس الارتفاع والمحتوى متمركز — مهم عشان اليومي ميكبرش لما تدخل نسبة */
+.box{border-radius:9px;padding:6px 4px;border:1px solid transparent;
+  min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.box.g{background:rgba(91,140,90,.15);border-color:#8ab389}
+.box.g .v{color:var(--ok)}
+.box.r{background:rgba(198,40,40,.11);border-color:#e08a8a}
+.box.r .v{color:var(--danger)}
+.box .k{font-size:11.5px;font-weight:800;opacity:.9;line-height:1.3}
+/* التراكمي المخطط — مربع محايد بلون المخطط (مفصول عن الفعلي) */
+.box.n{background:rgba(168,119,88,.10);border-color:#d3b4a1}
+.box.n .v{color:var(--plan)}
+.box.n .k{color:var(--plan);opacity:.85}
+.chip{display:inline-block;padding:4px 12px;border-radius:10px;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}
+.chip.g{background:rgba(91,140,90,.17);color:var(--ok);border:1px solid #8ab389}
+.chip.r{background:rgba(198,40,40,.13);color:var(--danger);border:1px solid #e08a8a}
+.chip.sm{font-size:13px;padding:3px 9px}
+.lgd-g,.lgd-r{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:9px;font-size:12px;font-weight:800}
+.lgd-g{background:rgba(91,140,90,.16);color:var(--ok);border:1px solid #8ab389}
+.lgd-r{background:rgba(198,40,40,.12);color:var(--danger);border:1px solid #e08a8a}
+
+.today{background:rgba(255,255,255,.62);border:1px solid var(--border-color);border-radius:9px;padding:7px 9px;text-align:center}
+.today .pv{font-size:13px;font-weight:800;color:var(--plan);display:block;margin-bottom:5px;font-variant-numeric:tabular-nums}
+/* خانة الإدخال: اكتب بإيدك أو زوّد/قلّل بالأسهم */
+.spin{display:flex;gap:5px;align-items:stretch;position:relative}
+/* علامة % جوه الخانة جنب الرقم — تظهر أول ما تكتب */
+.pct{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-style:normal;
+  font-size:14px;font-weight:900;color:var(--actual);pointer-events:none;opacity:0;transition:.15s}
+.pct.on{opacity:1}
+input.act{flex:1;min-width:0;padding:7px 4px 7px 22px;border:2px solid #7fb2c2;border-radius:7px;text-align:center;
+  font-family:'Tajawal',sans-serif;font-size:15px;font-weight:900;color:var(--actual);background:#f4fafc}
+input.act:focus{outline:2px solid var(--actual);border-color:var(--actual)}
+input.act::placeholder{font-size:13px;font-weight:800;opacity:.75}
+/* نشيل أسهم المتصفح — عندنا ▲▼ بتوعنا وعشان ما تزحمش علامة % */
+input.act{-moz-appearance:textfield}
+input.act::-webkit-outer-spin-button,input.act::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sbx{display:flex;flex-direction:column;gap:3px;width:26px;flex:none}
+.sb{flex:1;border:1.5px solid #7fb2c2;background:#e7f3f7;color:var(--actual);border-radius:6px;cursor:pointer;
+  font-size:11px;font-weight:900;line-height:1;padding:0;font-family:'Tajawal',sans-serif}
+.sb:hover:not(:disabled){background:var(--actual);color:#fff;border-color:var(--actual)}
+.sb:active{transform:scale(.93)}
+.sb:disabled{opacity:.35;cursor:not-allowed}
+input.act:disabled{background:#eceef0;border-color:var(--border-color);color:var(--text-dim)}
+/* حد الإدخال — 100% ناقص التراكمي الفعلي */
+.mx{display:block;font-size:10.5px;font-weight:800;color:var(--text-dim);margin-top:4px;
+  font-variant-numeric:tabular-nums;transition:.2s}
+.mx.hit{color:#fff;background:var(--danger);border-radius:7px;padding:1px 5px}
+
+footer{background:#f2f3f4;padding:12px 20px;border-top:1px solid var(--border-color);text-align:center;color:var(--text-dim);font-size:13px}
+
+@media (max-width:1400px){ .rowg{grid-template-columns:144px 1fr 82px 86px 86px 86px 102px 152px;gap:8px} }
+@media (max-width:1150px){ .rowg{grid-template-columns:126px 1fr 74px 80px 80px 80px 94px 144px;gap:6px} .stat .v{font-size:19px} .stat .k{font-size:10.5px} }
+@media (max-width:900px){
+  .rowg{grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .rowg.hdr{display:none}
+  .prow>div:nth-child(2){grid-column:1/-1;order:-1}
+}
+@media print{ .pbtn,.navb{display:none} body{background:#fff} .prow{box-shadow:none;break-inside:avoid} @page{size:A4 landscape;margin:9mm} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hl">
+    <img src="data:image/png;base64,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" alt="Safa">
+    <div><h1>التقرير اليومي — Daily Report</h1>
+      <h2>نسبة المستخلص · التراكمي الفعلي والمخطط منفصلين · شرائط المستهدف</h2></div>
+  </div>
+</header>
+
+<div class="datebar">
+  <span class="lbl">التاريخ:</span>
+  <button class="navb" id="bPrev" onclick="step(-1)">›</button>
+  <input type="date" id="dpick" min="2026-08-01" max="2026-09-30" onchange="setDate(this.value)">
+  <button class="navb" id="bNext" onclick="step(1)">‹</button>
+  <button class="pbtn" onclick="goToday()">اليوم</button>
+  <span class="dchip" id="dayChip">—</span>
+  <span style="margin-right:auto"></span>
+  <div class="legend" id="legend"></div>
+</div>
+
+<div class="wrap">
+  <div class="rowg hdr">
+    <div>المشروع</div><div></div>
+    <div>نسبة المستخلص</div><div>النسبة اليومية الفعلي</div><div>التراكمي الفعلي</div><div>التراكمي المخطط</div>
+    <div>المستهدف</div><div>إنجاز اليوم %</div>
+  </div>
+
+  <div id="rows"></div>
+</div>
+
+<footer><span>شركة صفا للاستثمار — 01/08/2026 – 30/09/2026</span> &nbsp;|&nbsp; <span id="stamp"></span></footer>
+
+<script>
+/* ================= البيانات — من Daily Report.xlsx (Report / Daily / Actual) ================= */
+var D = {"dates":["2026-08-01","2026-08-02","2026-08-03","2026-08-04","2026-08-05","2026-08-06","2026-08-07","2026-08-08","2026-08-09","2026-08-10","2026-08-11","2026-08-12","2026-08-13","2026-08-14","2026-08-15","2026-08-16","2026-08-17","2026-08-18","2026-08-19","2026-08-20","2026-08-21","2026-08-22","2026-08-23","2026-08-24","2026-08-25","2026-08-26","2026-08-27","2026-08-28","2026-08-29","2026-08-30","2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-05","2026-09-06","2026-09-07","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-12","2026-09-13","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-19","2026-09-20","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-26","2026-09-27","2026-09-28","2026-09-29","2026-09-30"],"plan":{"78":[0.0,0.2248,0.2248,0.2248,0.2248,0.2248,0.0,0.2248,0.224,0.2812,0.2812,0.3371,0.3371,0.0,0.3371,0.2978,0.2978,0.2978,0.1975,0.1912,0.0,0.191,0.2412,0.2536,0.2513,0.1727,0.1787,0.0,0.2335,0.3922,0.3922,0.3662,0.3065,0.2654,0.0,0.2712,0.3265,0.3045,0.2976,0.2869,0.2869,0.0,0.2784,0.3298,0.3417,0.4129,0.4658,0.4292,0.0,0.4428,0.447,0.3053,0.2819,0.0,0.232,0.0,0.1761,0.1653,0.1653,0.1653,0.2141],"82":[0.1516,0.2217,0.2611,0.2782,0.3245,0.3131,0.0,0.3089,0.2892,0.296,0.509,0.234,0.4297,0.2296,0.4135,0.4431,0.4008,0.4006,0.2217,0.4152,0.2226,0.4562,0.4715,0.4501,0.4388,0.193,0.3691,0.156,0.3571,0.361,0.4007,0.4036,0.271,0.4717,0.1608,0.5155,0.4726,0.4806,0.5127,0.3664,0.5574,0.0,0.3249,0.3121,0.2391,0.1954,0.1765,0.1684,0.0,0.189,0.2191,0.2691,0.2912,0.0,0.3199,0.0,0.3339,0.3061,0.251,0.2216,0.204],"83":[0.0,0.0425,0.0425,0.0425,0.0425,0.0425,0.0,0.0425,0.0425,0.0425,0.0425,0.0425,0.2793,0.2368,0.277,0.2762,0.249,0.2054,0.0425,0.2065,0.1644,0.2055,0.205,0.1437,0.1232,0.0425,0.124,0.0833,0.1698,0.2458,0.2506,0.8228,0.0425,0.9973,0.3979,0.2202,0.167,0.1663,0.2385,0.1215,0.6463,0.2175,0.3664,0.1286,0.1284,0.1241,0.1208,0.1137,0.0,0.1115,0.1102,0.1022,0.099,0.0,0.1498,0.0,0.2342,0.2342,0.2342,0.2342,0.2342],"84":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"96":[0.2049,0.2049,0.2049,0.2049,0.2049,0.2049,0.0,0.0192,0.0192,0.0192,0.1097,0.0778,0.1636,0.0859,0.2087,0.2159,0.2125,0.1772,0.0346,0.1772,0.1732,0.2078,0.2446,0.2784,0.624,0.4508,0.6069,0.1562,0.6039,0.5928,0.5386,0.4128,0.2881,0.6001,0.3203,0.5061,0.4936,0.4835,0.4835,0.1536,0.3453,0.0,0.0738,0.0548,0.0548,0.0526,0.026,0.0299,0.0,0.0299,0.0338,0.0338,0.0714,0.0,0.0714,0.0,0.0714,0.0714,0.0714,0.0763,0.0809]},"act":{"78":[0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"82":[0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"83":[0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"84":[0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"96":[0.0,0.0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"base":{"78":{"p":51.7,"a":49.56},"82":{"p":46.97,"a":35.69},"83":{"p":97.46,"a":8.06},"84":{"p":3.46,"a":3.46},"96":{"p":4.89,"a":4.84}},"tgt":{"78":[59.629,61.309,61.309,72.9964],"82":[43.0931,50.2062,53.3304,67.216],"83":[6.5796,20.9392,20.9868,23.9183],"84":[3.4632,3.4632,3.4632,3.4632],"96":[6.45,9.87,13.42,16.0]},"inv":{"78":59.1859,"82":36.5456,"83":6.5796,"84":3.4632,"96":4.839},"tlab":["15/08","31/08","15/09","30/09"]};    /* dates · plan{} · act{} · base{p,a} · tgt{} · tlab[] · tdate[] */
+var KEYS  = ['78','82','83','84','96'];
+var NAMES = {'78':'صفا 78','82':'صفا 82','83':'صفا 83','84':'صفا 84','96':'صفا 96'};
+var SITES = {'78':'النرجس','82':'العارض','83':'العارض','84':'العارض','96':'أم الحمام'};
+var TCOL  = ['#c8923f','#a87758','#7a5ea8','#3f6b3e'];   /* لون لكل فترة تارجت */
+var DOW   = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var IDX = 1;
+
+function f2(x){ return (Math.round(x*100)/100).toFixed(2); }
+function f1(x){ return (Math.round(x*10)/10).toFixed(1); }
+function f3(x){ return (Math.round(x*1000)/1000).toFixed(3); }
+function dFull(s){ var p=s.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function dow(s){ return DOW[new Date(s+'T00:00:00').getDay()]; }
+function clamp(x){ return Math.max(0,Math.min(100,x)); }
+
+/* المخطط = Progress% من الشيت + مجموع المخطط اليومي  (نفس عمود Cum % بالضبط)
+   المحقق = Progress% للمحقق + مجموع المُدخل في Actual فقط — لا يُجمع على المخطط  */
+function calc(k,i){
+  var b=D.base[k], sp=0, sa=0;
+  for(var j=0;j<=i;j++){
+    sp += D.plan[k][j] || 0;
+    var v=D.act[k][j]; if(v!==null && v!==undefined) sa += v;
+  }
+  var dP=D.plan[k][i]||0, dA=D.act[k][i];
+  return { invoice:D.inv[k],                 /* نسبة المستخلص — عمود Invoice % */
+           dayP:dP, dayA:dA,                 /* Daily %  : planned / actual */
+           cumP:b.p+sp, cumA:b.a+sa,         /* Cum %    : planned / actual */
+           dayOK:(dA===null||dA===undefined)? null : (dA>=dP-1e-9),
+           cumOK:(b.a+sa) >= (b.p+sp)-1e-9 };
+}
+/* أقصى نسبة ممكن تتحط النهارده = 100% − التراكمي الفعلي قبل النهارده
+   (يعني الفعلي عمره ما يعدّي 100%) */
+function headroom(k,i){
+  var b=D.base[k], s=0;
+  for(var j=0;j<i;j++){ var v=D.act[k][j]; if(v!==null&&v!==undefined) s+=v; }
+  return Math.max(0, Math.round((100-(b.a+s))*1000)/1000);
+}
+function capVal(k,n){ return Math.max(0, Math.min(headroom(k,IDX), n)); }
+
+/* التارجت يتقاس على نسبة المستخلص */
+function nextTarget(k,v){
+  var t=D.tgt[k];
+  for(var j=0;j<t.length;j++) if(v < t[j]-0.005)
+    return {j:j, v:t[j], lab:D.tlab[j], col:TCOL[j], left:t[j]-v};
+  return null;
+}
+/* توزيع الشارات على مستويات رأسية حتى لا تتداخل */
+function levels(xs){
+  var GAP=9, lv=[], out=new Array(xs.length);
+  xs.map(function(x,i){return {x:x,i:i};})
+    .sort(function(a,b){return a.x-b.x;})
+    .forEach(function(o){
+      for(var L=0;;L++){
+        if(!lv[L]) lv[L]=[];
+        var clash=lv[L].some(function(x){ return Math.abs(x-o.x)<GAP; });
+        if(!clash){ lv[L].push(o.x); out[o.i]=L; return; }
+      }
+    });
+  return out;
+}
+
+function drawRows(){
+  document.getElementById('rows').innerHTML = KEYS.map(function(k){
+    var c=calc(k,IDX), T=D.tgt[k];
+    var aW=clamp(c.invoice);                 /* الشريط = نسبة المستخلص */
+    var nx=nextTarget(k,c.invoice);
+
+    /* التارجت المتكرر بنفس النسبة يتدمج في شريطة واحدة — نكتب آخر فترة فيهم بس */
+    var U=[];
+    T.forEach(function(v,j){
+      var g=null;
+      for(var m=0;m<U.length;m++) if(Math.abs(U[m].v-v)<0.05){ g=U[m]; break; }
+      if(g){ g.j=j; g.v=v; g.labs.push(D.tlab[j]); } else U.push({v:v,j:j,labs:[D.tlab[j]]});
+    });
+
+    var xs=U.map(function(u){return clamp(u.v);}), LV=levels(xs), maxL=Math.max.apply(null,LV);
+    var ROW=25, pad=(maxL+1)*ROW+8;
+    var hr=headroom(k,IDX);        /* الحد الأقصى للإدخال النهارده */
+
+    var caps='', ticks='';
+    U.forEach(function(u,n){
+      var x=xs[n], hit=c.invoice>=u.v-0.005, top=pad-8-(LV[n]+1)*ROW, col=TCOL[u.j];
+      var tip='مستهدف '+(u.labs.length>1?u.labs.join(' و '):u.labs[0])+': '+f2(u.v)+'%'+(hit?' — تم تحقيقه ✓':'');
+      ticks+='<div class="tk'+(hit?' hit':'')+'" style="right:'+x+'%;background:'+col+'" title="'+tip+'"></div>';
+      caps+='<div class="tstem" style="right:calc('+x+'% + 1px);top:'+(top+22)+'px;height:'+(LV[n]*ROW+10)+'px;color:'+col+'"></div>'
+           +'<div class="tcap" style="right:'+x+'%;top:'+top+'px;background:'+col+'" title="'+tip+'">'
+           +f1(u.v)+'%<i>'+D.tlab[u.j]+'</i>'+(hit?' ✓':'')+'</div>';
+    });
+
+    return '<div class="prow rowg '+(c.cumOK?'ok':'late')+'" id="row-'+k+'">'
+      +'<div class="pname">'+NAMES[k]+'<span id="sub-'+k+'"></span></div>'
+      +'<div class="barwrap" style="padding-top:'+pad+'px;padding-bottom:6px">'+caps
+        +'<div class="bar">'
+          +'<div class="fill" style="width:'+aW+'%"></div>'+ticks
+          /* نسبة المستخلص دايماً مكتوبة */
+          +(aW>=14 ? '<div class="pl in">'+f2(c.invoice)+'%</div>'
+                   : '<div class="pl out" style="right:calc('+aW+'% + 8px)">'+f2(c.invoice)+'%</div>')
+        +'</div></div>'
+
+      +'<div class="stat"><span class="v va">'+f2(c.invoice)+'%</span><span class="k">مستخلص</span></div>'
+
+      +'<div class="stat box" id="db-'+k+'"></div>'
+      +'<div class="stat box" id="cb-'+k+'"></div>'
+      +'<div class="stat box n" id="cp-'+k+'"></div>'
+
+      +'<div class="stat">'
+        +(nx ? '<span class="v" style="color:'+nx.col+';font-size:21px">'+f2(nx.v)+'%</span>'
+              +'<span class="k" style="color:'+nx.col+';font-weight:800">'+nx.lab+' · متبقي '+f2(nx.left)+'</span>'
+             /* اتحقق بالكامل — نعرض آخر مستهدف نفسه */
+             : '<span class="v" style="color:var(--ok);font-size:21px">'+f2(T[T.length-1])+'%</span>'
+              +'<span class="k" style="color:var(--ok);font-weight:800">'+D.tlab[D.tlab.length-1]+' · مستهدف ✓</span>')
+      +'</div>'
+      +'<div class="today"><span class="pv">مخطط '+(c.dayP>0?f3(c.dayP)+'%':'—')+'</span>'
+        +'<div class="spin">'
+          +'<div class="sbx">'
+            +'<button class="sb" onclick="bump(\''+k+'\',1)"  title="زوّد 0.05"'+(hr<=0?' disabled':'')+'>▲</button>'
+            +'<button class="sb" onclick="bump(\''+k+'\',-1)" title="قلّل 0.05">▼</button>'
+          +'</div>'
+          +'<input class="act" type="number" step="0.05" min="0" max="'+hr+'" placeholder="محقق %" id="in-'+k+'"'
+          +' title="الحد الأقصى النهارده '+f2(hr)+'% (عشان الفعلي ما يعدّيش 100%)"'
+          +' value="'+(c.dayA===null||c.dayA===undefined?'':f3(c.dayA))+'"'
+          +(hr<=0?' disabled':'')
+          +' oninput="setAct(\''+k+'\',this)" onkeydown="keyAct(event,\''+k+'\')">'
+          +'<i class="pct" id="pc-'+k+'">%</i>'
+        +'</div>'
+        +'<span class="mx" id="mx-'+k+'">'+(hr<=0?'وصل 100%':'')+'</span>'
+      +'</div></div>';
+  }).join('');
+  KEYS.forEach(refreshRow);          /* املأ الخانات المتغيّرة */
+}
+
+/* تحديث الخانات المتأثرة بالإدخال فقط — من غير ما نلمس خانة الكتابة (عشان الكتابة متعلّقش) */
+function refreshRow(k){
+  var c=calc(k,IDX);
+  var vd=(c.dayA===null||c.dayA===undefined)?null:c.dayA-c.dayP;
+  var row=document.getElementById('row-'+k); if(!row) return;
+  row.className='prow rowg '+(c.cumOK?'ok':'late');
+  row.title=(c.cumOK?'مع المخطط':'متأخر عن المخطط')+' — تراكمي فعلي '+f2(c.cumA)+'% مقابل مخطط '+f2(c.cumP)+'%';
+
+  document.getElementById('sub-'+k).innerHTML=
+    SITES[k]+' · <b style="color:'+(c.cumOK?'var(--ok)':'var(--danger)')+'">'
+    +(c.cumOK?'مع المخطط':'متأخر '+f2(c.cumP-c.cumA)+' نقطة')+'</b>';
+
+  var db=document.getElementById('db-'+k);
+  db.className='stat box '+((c.dayOK===null)?'':(c.dayOK?'g':'r'));
+  db.innerHTML='<span class="v" style="font-size:20px">'+(c.dayA===null||c.dayA===undefined?'—':f3(c.dayA)+'%')+'</span>'
+    +'<span class="k" style="white-space:nowrap">'
+      +(vd===null?'—':(vd>=0?'+':'')+f2(vd)+' نقطة')+'</span>';
+  db.title='اليومي الفعلي '+((c.dayA===null||c.dayA===undefined)?'—':f3(c.dayA)+'%')
+    +' مقابل مخطط '+f3(c.dayP)+'%'+(vd===null?'':' — الفرق '+(vd>=0?'+':'')+f3(vd));
+
+  /* التراكمي الفعلي — مربع مستقل */
+  var gap=c.cumA-c.cumP;
+  var cb=document.getElementById('cb-'+k);
+  cb.className='stat box '+(c.cumOK?'g':'r');
+  cb.innerHTML='<span class="v" style="font-size:20px">'+f2(c.cumA)+'%</span>'
+    +'<span class="k" style="white-space:nowrap">'+(gap>=0?'+':'')+f2(gap)+' نقطة</span>';
+  cb.title='التراكمي الفعلي '+f2(c.cumA)+'% — الفرق عن المخطط '+(gap>=0?'+':'')+f2(gap)+' نقطة';
+
+  /* التراكمي المخطط — مربع مستقل */
+  /* علامة % جنب الرقم — تبان بس لو فيه رقم مكتوب */
+  var pc=document.getElementById('pc-'+k), iv=document.getElementById('in-'+k);
+  if(pc) pc.className='pct'+((iv && iv.value!=='')?' on':'');
+
+  var cp=document.getElementById('cp-'+k);
+  cp.className='stat box n';
+  cp.innerHTML='<span class="v" style="font-size:20px">'+f2(c.cumP)+'%</span>'
+    +'<span class="k" style="white-space:nowrap">مخطط تراكمي</span>';
+  cp.title='التراكمي المخطط لغاية '+dFull(D.dates[IDX])+' = '+f2(c.cumP)+'%';
+
+}
+
+function drawBar(){
+  document.getElementById('dpick').value=D.dates[IDX];
+  document.getElementById('bPrev').disabled=(IDX<=0);
+  document.getElementById('bNext').disabled=(IDX>=D.dates.length-1);
+  document.getElementById('dayChip').textContent=dow(D.dates[IDX])+' · '+dFull(D.dates[IDX]);
+  document.getElementById('legend').innerHTML=
+    '<span><span class="dot a"></span>نسبة المستخلص</span>'
+   +'<span style="opacity:.5">|</span><span>المستهدف:</span>'
+   + D.tlab.map(function(l,j){ return '<span><span class="dot" style="background:'+TCOL[j]+'"></span>'+l+'</span>'; }).join('')
+   +'<span style="opacity:.5">|</span>'
+   +'<span class="lgd-g">الفعلي ≥ المخطط</span><span class="lgd-r">الفعلي أقل من المخطط</span>';
+}
+
+function render(){ drawBar(); drawRows(); }
+function setDate(v){ var i=D.dates.indexOf(v); if(i>=0){IDX=i; render();} else document.getElementById('dpick').value=D.dates[IDX]; }
+function step(n){ var i=IDX+n; if(i>=0&&i<D.dates.length){IDX=i; render();} }
+function goToday(){ var t=new Date(),
+  s=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  var i=D.dates.indexOf(s); IDX=(i>=0)?i:1; render(); }
+/* الكتابة: بتحدّث الخانات المحسوبة بس — خانة الإدخال مش بتترسم من تاني فالكتابة مش بتعلّق.
+   الحالات الوسيطة أثناء الكتابة (زي "0." أو "-") بنسيبها زي ما هي من غير ما نصفّر الداتا. */
+function setAct(k,el){
+  var isEl = (typeof el==='object' && el);
+  var raw  = isEl ? el.value : String(el);
+  if(isEl && el.validity && el.validity.badInput) return;
+  raw=String(raw).trim().replace('٫','.');
+  var n=parseFloat(raw);
+  if(raw===''||isNaN(n)){ D.act[k][IDX]=null; }
+  else{
+    var c=capVal(k,n);
+    D.act[k][IDX]=c;
+    if(c!==n && isEl){ el.value=f3(c); flashCap(k); }   /* اتعدّى 100% -> اترجع للحد */
+  }
+  refreshRow(k);
+}
+/* الأسهم: زوّد / قلّل بخطوة 0.05 — وبرضه محكومة بحد 100% */
+var STEP=0.05;
+function bump(k,dir){
+  var cur=D.act[k][IDX]; if(cur===null||cur===undefined||isNaN(cur)) cur=0;
+  var n=Math.round((cur+dir*STEP)*1000)/1000, v=capVal(k,n);
+  if(v!==n && dir>0) flashCap(k);
+  D.act[k][IDX]=v;
+  var el=document.getElementById('in-'+k); if(el) el.value=f3(v);
+  refreshRow(k);
+}
+function flashCap(k){
+  var el=document.getElementById('mx-'+k); if(!el) return;
+  el.classList.add('hit');
+  clearTimeout(el.__t); el.__t=setTimeout(function(){ el.classList.remove('hit'); },1400);
+}
+/* أسهم الكيبورد فوق/تحت جوه الخانة */
+function keyAct(e,k){
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault(); bump(k, e.key==='ArrowUp'?1:-1); }
+}
+
+(function init(){
+  document.getElementById('stamp').textContent='تم التوليد: '+new Date().toLocaleDateString('en-GB');
+  goToday();
+})();
+</script>
+</body>
+</html>
